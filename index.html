@@ -191,7 +191,7 @@ html[data-theme="dark"] #currentLabel {
 </style>
 <main>
 <header>
-<h1>楓之谷 EXP 計算器 V3.1</h1>
+<h1>楓之谷 EXP 計算器 V3.3</h1>
 <button id="themeToggle" type="button" aria-pressed="false">深色模式</button>
 </header>
 <section>
@@ -537,11 +537,18 @@ function accept(v, time) { if (samples.length && time <= samples.at(-1).time)
     return; if (!baseline)
     baseline = { v, time }; samples.push({ v, time }); $('exp').value = String(v); while (samples.length > 2 && samples[1].time < time - 600000)
     samples.shift(); render(); }
+function formatElapsed(ms) {
+    const seconds = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    const remainder = seconds % 60;
+    return [hours, minutes, remainder].map(n => String(n).padStart(2, '0')).join(':');
+}
 function render() { let last = samples.at(-1); $('currentExp').textContent = last ? fmt(last.v) : '--'; if (!last) {
     $('fresh').textContent = '最後時間：--';
     $('result').textContent = '等待有效 EXP';
     return;
-} let age = Math.round((Date.now() - last.time) / 1000); $('fresh').textContent = '最後時間：' + new Date(last.time).toLocaleTimeString() + '（' + age + ' 秒前）'; let first = samples[0], target = last.time - 600000; let delta = last.v - first.v, ms = last.time - first.time; if (samples.length > 1 && first.time < target) {
+} let age = Math.round((Date.now() - last.time) / 1000); $('fresh').textContent = '最後時間：' + new Date(last.time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }) + '（' + age + ' 秒前）'; let first = samples[0], target = last.time - 600000; let delta = last.v - first.v, ms = last.time - first.time; if (samples.length > 1 && first.time < target) {
     let b = samples[1];
     if (b.time > first.time) {
         let part = (b.v - first.v) * BigInt(target - first.time) / BigInt(b.time - first.time);
@@ -549,7 +556,7 @@ function render() { let last = samples.at(-1); $('currentExp').textContent = las
         ms = 600000;
     }
 } if (ms <= 0) {
-    $('result').textContent = `開始時間：${new Date(baseline.time).toLocaleTimeString()}\n開始經驗值：${fmt(baseline.v)}\n實際時間：${((last.time - baseline.time) / 1000).toFixed(1)} 秒\n實際獲得EXP：${fmt(last.v - baseline.v)}\n等待下一筆有效 EXP，取得後立即計算預估`;
+    $('result').textContent = `開始時間：${new Date(baseline.time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })}\n開始經驗值：${fmt(baseline.v)}\n實際時間：${formatElapsed(last.time - baseline.time)}\n實際獲得EXP：${fmt(last.v - baseline.v)}\n等待下一筆有效 EXP，取得後立即計算預估`;
     return;
 } let rate = t => fmt(delta * BigInt(t) * 1000n / BigInt(ms)); let total = num($('total').value), eta = '請輸入有效角色等級（1～199）'; if (total !== null && total > 0n) {
     if (last.v >= total)
@@ -561,7 +568,7 @@ function render() { let last = samples.at(-1); $('currentExp').textContent = las
         let sec = ((total - last.v) * elapsed + gained * 1000n - 1n) / (gained * 1000n);
         eta = fmt(sec / 3600n) + ' 小時 ' + String(sec % 3600n / 60n) + ' 分 ' + String(sec % 60n) + ' 秒';
     }
-} finalResult = `開始時間：${new Date(baseline.time).toLocaleTimeString()}\n開始經驗值：${fmt(baseline.v)}\n實際時間：${((last.time - baseline.time) / 1000).toFixed(1)} 秒\n實際獲得EXP：${fmt(last.v - baseline.v)}\n${ms >= 600000 ? '最近 10 分鐘（邊界插值）' : '預估 10 分鐘'} EXP：${rate(600)}\n預估 30 分鐘：${rate(1800)}\n預估 1 小時：${rate(3600)}\n預估升等時間：${eta}`; showResult(finalResult + (ms < 10000 ? '\n取樣不足 10 秒，預估僅供參考。' : '')); }
+} finalResult = `開始時間：${new Date(baseline.time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })}\n開始經驗值：${fmt(baseline.v)}\n實際時間：${formatElapsed(last.time - baseline.time)}\n實際獲得EXP：${fmt(last.v - baseline.v)}\n${ms >= 600000 ? '最近 10 分鐘（邊界插值）' : '預估 10 分鐘'} EXP：${rate(600)}\n預估 30 分鐘：${rate(1800)}\n預估 1 小時：${rate(3600)}\n預估升等時間：${eta}`; showResult(finalResult + (ms < 10000 ? '\n取樣不足 10 秒，預估僅供參考。' : '')); }
 async function wake() { try {
     if (running && !document.hidden && (!lock || lock.released))
         lock = await navigator.wakeLock?.request('screen');
