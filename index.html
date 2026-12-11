@@ -295,7 +295,7 @@ $('themeToggle').onclick = () => setTheme(document.documentElement.dataset.theme
 function showResult(value) { const out = $('result'); out.replaceChildren(); for (const [i, line] of value.split('\n').entries()) {
     if (i)
         out.append(document.createTextNode('\n'));
-    const m = line.match(/^((?:預估 (?:10 分鐘|30 分鐘|1 小時)|最近 10 分鐘（邊界插值）)(?: EXP)?：)([\d,]+)$/);
+    const m = line.match(/^((?:預估 (?:10 分鐘|30 分鐘|1 小時)|最近 10 分鐘)(?: EXP)?：)([\d,]+)$/);
     if (m) {
         out.append(document.createTextNode(m[1]));
         const strong = document.createElement('strong');
@@ -568,7 +568,7 @@ function render() { let last = samples.at(-1); $('currentExp').textContent = las
         let sec = ((total - last.v) * elapsed + gained * 1000n - 1n) / (gained * 1000n);
         eta = fmt(sec / 3600n) + ' 小時 ' + String(sec % 3600n / 60n) + ' 分 ' + String(sec % 60n) + ' 秒';
     }
-} finalResult = `開始時間：${new Date(baseline.time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })}\n開始經驗值：${fmt(baseline.v)}\n實際時間：${formatElapsed(last.time - baseline.time)}\n實際獲得EXP：${fmt(last.v - baseline.v)}\n${ms >= 600000 ? '最近 10 分鐘（邊界插值）' : '預估 10 分鐘'} EXP：${rate(600)}\n預估 30 分鐘：${rate(1800)}\n預估 1 小時：${rate(3600)}\n預估升等時間：${eta}`; showResult(finalResult + (ms < 10000 ? '\n取樣不足 10 秒，預估僅供參考。' : '')); }
+} finalResult = `開始時間：${new Date(baseline.time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })}\n開始經驗值：${fmt(baseline.v)}\n實際時間：${formatElapsed(last.time - baseline.time)}\n實際獲得EXP：${fmt(last.v - baseline.v)}\n${ms >= 600000 ? '最近 10 分鐘' : '預估 10 分鐘'} EXP：${rate(600)}\n預估 30 分鐘：${rate(1800)}\n預估 1 小時：${rate(3600)}\n預估升等時間：${eta}`; showResult(finalResult + (ms < 10000 ? '\n取樣不足 10 秒，預估僅供參考。' : '')); }
 async function wake() { try {
     if (running && !document.hidden && (!lock || lock.released))
         lock = await navigator.wakeLock?.request('screen');
